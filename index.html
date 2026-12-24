@@ -1,117 +1,112 @@
 <!doctype html>
-<html lang="nl">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#172033"><title>MyHome3D</title>
+<html lang="nl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#172033"><title>MyHome3D</title>
 <style>
 :root{color-scheme:dark;font-family:Inter,system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:#101725;color:#eef2f8;overflow:hidden}#app{height:100dvh;display:grid;grid-template-rows:auto 1fr}header{padding:12px 16px;background:#172238;border-bottom:1px solid #34445e;z-index:2}h1{font-size:18px;margin:0}.sub{font-size:12px;color:#aab8cc;margin:3px 0 10px}.controls{display:flex;gap:7px;flex-wrap:wrap}button{flex:1;border:1px solid #52627b;background:#263650;color:#f3f6fb;border-radius:9px;padding:10px 8px;font:inherit;font-size:13px}button.active{background:#e8c99a;color:#1e293b;font-weight:700}#viewport{position:relative;min-height:0}canvas{display:block;width:100%;height:100%;touch-action:none}#help{position:absolute;left:12px;right:12px;bottom:12px;background:#172238eF;border:1px solid #52627b;border-radius:12px;padding:10px 12px;color:#c6d1df;font-size:11px;line-height:1.45;pointer-events:none}#status{float:right;color:#9eacc0}@media(min-width:700px){header{display:flex;align-items:center;justify-content:space-between}.sub{margin-bottom:0}.controls{width:520px}}
-</style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-</head>
-<body><div id="app"><header><div><h1>MyHome3D</h1><div class="sub">Plattegrondreconstructie · versie 0.2</div></div><nav class="controls"><button id="ground" class="active">Begane grond</button><button id="upper">Eerste verdieping</button><button id="both">Beide verdiepingen</button><button id="reset">Reset camera</button></nav></header><main id="viewport"><div id="help"><span id="status">Model 0.2 · plattegrondgericht</span>Sleep om te draaien · knijp/scroll om te zoomen · twee vingers/rechtsklik om te verschuiven.<br>Wanden zijn bewust lager weergegeven zodat de volledige indeling zichtbaar blijft.</div></main></div>
+</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script></head>
+<body><div id="app"><header><div><h1>MyHome3D</h1><div class="sub">Plattegrondgetrouwe reconstructie · versie 0.3</div></div><nav class="controls"><button id="ground" class="active">Begane grond</button><button id="upper">Eerste verdieping</button><button id="both">Beide verdiepingen</button><button id="reset">Reset camera</button></nav></header><main id="viewport"><div id="help"><span id="status">Model 0.3 · muren overgetrokken uit tekeningen</span>Sleep om te draaien · knijp/scroll om te zoomen · twee vingers/rechtsklik om te verschuiven.<br>De wandlijnen en openingen zijn rechtstreeks vanaf de aangeleverde plattegronden overgenomen; maatvoering is per as op de vermelde buitenmaat geschaald.</div></main></div>
 <script type="module">
-import * as THREE from 'three';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import * as THREE from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const mount=document.querySelector('#viewport'),scene=new THREE.Scene();scene.background=new THREE.Color('#dce3e8');
 const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(10,11,12);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;mount.appendChild(renderer.domElement);
-const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,1,0);controls.maxPolarAngle=Math.PI*.49;controls.minDistance=5;controls.maxDistance=22;
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,.8,0);controls.maxPolarAngle=Math.PI*.49;controls.minDistance=5;controls.maxDistance=24;
 scene.add(new THREE.HemisphereLight(0xffffff,0x8995a2,2));const sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(-7,12,8);sun.castShadow=true;scene.add(sun);
-const mat={wall:new THREE.MeshStandardMaterial({color:'#f5f2ea',roughness:.9}),edge:new THREE.MeshStandardMaterial({color:'#5d6670'}),living:new THREE.MeshStandardMaterial({color:'#e9d1a8'}),kitchen:new THREE.MeshStandardMaterial({color:'#c6d8e4'}),hall:new THREE.MeshStandardMaterial({color:'#e5d8c2'}),bed:new THREE.MeshStandardMaterial({color:'#dfcfb2'}),bath:new THREE.MeshStandardMaterial({color:'#c5dce0'}),stair:new THREE.MeshStandardMaterial({color:'#9b8a73'}),glass:new THREE.MeshStandardMaterial({color:'#8dbacb',transparent:true,opacity:.58}),fixture:new THREE.MeshStandardMaterial({color:'#f7f7f3'})};
+const mat={wall:new THREE.MeshStandardMaterial({color:'#f5f2ea',roughness:.9}),living:new THREE.MeshStandardMaterial({color:'#e9d1a8'}),kitchen:new THREE.MeshStandardMaterial({color:'#c6d8e4'}),hall:new THREE.MeshStandardMaterial({color:'#e5d8c2'}),bed:new THREE.MeshStandardMaterial({color:'#dfcfb2'}),bath:new THREE.MeshStandardMaterial({color:'#c5dce0'}),stair:new THREE.MeshStandardMaterial({color:'#9b8a73'}),glass:new THREE.MeshStandardMaterial({color:'#8dbacb',transparent:true,opacity:.58}),fixture:new THREE.MeshStandardMaterial({color:'#f7f7f3'})};
 const house=new THREE.Group();scene.add(house);const ground=new THREE.Group(),upper=new THREE.Group();house.add(ground,upper);
-const W=7.6,D=6.71,xL=-3.8,xR=3.8,zB=-3.355,zF=3.355,H=1.85,T=.13;
+const H=2.35,T=.14;
 function cube(p,x,y,z,sx,sy,sz,m,shadow=true){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;p.add(o);return o}
-function slab(p,x1,x2,z1,z2,m){cube(p,(x1+x2)/2,-.07,(z1+z2)/2,x2-x1,.14,z2-z1,m,false)}
-function wx(p,x1,x2,z,y=H/2,h=H,t=T){if(x2-x1>.03)cube(p,(x1+x2)/2,y,z,x2-x1,h,t,mat.wall)}
-function wz(p,x,z1,z2,y=H/2,h=H,t=T){if(z2-z1>.03)cube(p,x,y,(z1+z2)/2,t,h,z2-z1,mat.wall)}
-function label(p,s,x,z){const c=document.createElement('canvas');c.width=512;c.height=100;const q=c.getContext('2d');q.fillStyle='#344252';q.font='bold 34px Arial';q.textAlign='center';q.textBaseline='middle';q.fillText(s,256,50);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sp.position.set(x,.04,z);sp.scale.set(1.55,.3,1);p.add(sp)}
-function winX(p,x,z,w){cube(p,x,1.05,z,w,.72,.035,mat.glass,false);cube(p,x,.69,z,w,.045,.09,mat.wall,false);cube(p,x,1.41,z,w,.045,.09,mat.wall,false)}
-function winZ(p,x,z,w){cube(p,x,1.05,z,.035,.72,w,mat.glass,false)}
-function stairs(p,x,z,width,depth,n=9,axis='z'){for(let i=0;i<n;i++){const t=i/(n-1);if(axis==='z')cube(p,x,.08+t*.58,z-depth/2+t*depth,width,.12,depth/n*.92,mat.stair);else cube(p,x-width/2+t*width,.08+t*.58,z,width/n*.92,.12,depth,mat.stair)}}
+function floorRect(p,x1,x2,z1,z2,m){cube(p,(x1+x2)/2,-.08,(z1+z2)/2,x2-x1,.16,z2-z1,m,false)}
+function wallX(p,x1,x2,z,t=T){if(x2>x1)cube(p,(x1+x2)/2,H/2,z,x2-x1,H,t,mat.wall)}
+function wallZ(p,x,z1,z2,t=T){if(z2>z1)cube(p,x,H/2,(z1+z2)/2,t,H,z2-z1,mat.wall)}
+function label(p,s,x,z){const c=document.createElement('canvas');c.width=512;c.height=100;const q=c.getContext('2d');q.fillStyle='#344252';q.font='bold 34px Arial';q.textAlign='center';q.textBaseline='middle';q.fillText(s,256,50);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sp.position.set(x,.025,z);sp.scale.set(1.45,.28,1);p.add(sp)}
+function stairRun(p,x,z,width,depth,n=9,axis='z'){for(let i=0;i<n;i++){const t=i/(n-1);if(axis==='z')cube(p,x,.08+t*.78,z-depth/2+t*depth,width,.13,depth/n*.92,mat.stair);else cube(p,x-width/2+t*width,.08+t*.78,z,width/n*.92,.13,depth,mat.stair)}}
+function winX(p,x,z,w){cube(p,x,1.15,z,w,.92,.035,mat.glass,false);cube(p,x,.68,z,w,.05,.10,mat.wall,false);cube(p,x,1.62,z,w,.05,.10,mat.wall,false)}
+// The plans are traced in their original drawing coordinates, then independently normalized to the printed outside dimensions.
+// Ground-floor drawing bounds: x=234..840, y=349..1125; outside dimensions 7.60 x 6.71 m.
+const gx=v=>(v-234)/606*7.6-3.8, gz=v=>(v-349)/776*6.71-3.355;
+function gWX(a,b,y){wallX(ground,gx(a),gx(b),gz(y))}function gWZ(x,a,b){wallZ(ground,gx(x),gz(a),gz(b))}
 function buildGround(){
- // Outer dimensions 7.60 x 6.71 m. Plan orientation: garden/rear at z-, street/front at z+.
- slab(ground,xL,xR,zB,zF,mat.living);
- slab(ground,.55,3.68,-3.25,-.50,mat.kitchen);
- slab(ground,1.85,3.68,-3.25,-.95,mat.hall);
- slab(ground,.55,2.75,1.30,3.28,mat.hall);
- slab(ground,2.75,3.68,1.30,3.28,mat.bath);
- // Outside perimeter, openings in front and rear walls follow the plan.
- wz(ground,xL,zB,zF);wz(ground,xR,zB,zF);
- wx(ground,xL,-1.05,zB);wx(ground,-.25,1.00,zB);wx(ground,1.85,xR,zB);
- wx(ground,xL,-2.95,zF);wx(ground,-1.25,.05,zF);wx(ground,1.45,2.65,zF);wx(ground,3.15,xR,zF);
- // Living room remains one large L-shaped open space; kitchen zone sits to the rear/right.
- // Short partition between living room and kitchen; opening toward living room is retained.
- wz(ground,.55,-.55,1.25);
- wx(ground,.55,1.85,-.55);
- // Bijkeuken at rear-right, separated from kitchen.
- wz(ground,1.85,-3.25,-.95);
- wx(ground,1.85,3.68,-.95);
- // Kitchen/entrance separation and hall walls.
- wx(ground,.55,1.45,1.30);
- wz(ground,.55,1.30,3.25);
- // Stair enclosure and toilet compartment on front-right.
- wz(ground,2.75,1.30,2.05);
- wx(ground,2.75,3.68,2.05);
- // Small cupboard under/next to stair.
- wx(ground,1.45,2.75,1.30);
- // Kitchen island and counter run, positioned from plan.
- cube(ground,1.72,.42,-.10,1.55,.72,.78,mat.fixture);
- cube(ground,3.35,.43,-.70,.48,.76,2.25,mat.fixture);
- cube(ground,3.28,.43,-2.35,.62,.76,1.25,mat.fixture);
- // WC and stairs.
- cube(ground,3.22,.13,2.68,.78,.08,1.0,mat.bath,false);
- stairs(ground,2.35,.75,.88,1.25,8,'z');
- winX(ground,-2.10,zF,2.35);winX(ground,.55,zB,1.25);winX(ground,3.05,zB,1.0);
- label(ground,'WOONKAMER',-1.75,.65);label(ground,'KEUKEN',2.0,.48);label(ground,'BIJKEUKEN',2.75,-2.45);label(ground,'ENTREE',1.65,2.55);label(ground,'WC',3.2,2.65);
+ floorRect(ground,-3.8,3.8,-3.355,3.355,mat.living);
+ // Floor colour regions follow the room boundaries visible in the plan.
+ floorRect(ground,gx(508),gx(780),gz(585),gz(852),mat.kitchen);
+ floorRect(ground,gx(684),gx(831),gz(368),gz(585),mat.kitchen);
+ floorRect(ground,gx(585),gx(780),gz(852),gz(1120),mat.hall);
+ floorRect(ground,gx(750),gx(826),gz(1010),gz(1105),mat.bath);
+ // Exterior walls, with the actual door/window gaps retained from the drawing.
+ gWZ(234,349,1125);gWZ(840,349,1125);
+ gWX(234,585,349);gWX(644,710,349);gWX(769,840,349);
+ gWX(234,309,1125);gWX(530,600,1125);gWX(746,840,1125);
+ // Living room / kitchen boundary: long partition at x=508, with the doorway at its lower end.
+ gWZ(508,585,851);
+ // Kitchen / bijkeuken boundary and doorway.
+ gWZ(676,349,576);gWX(676,831,588);
+ // Kitchen lower wall has a door opening in the middle.
+ gWX(508,604,852);gWX(668,780,852);
+ // Entrance partition and stair enclosure.
+ gWZ(584,852,1120);
+ gWX(680,858,858);gWZ(680,858,938);gWZ(748,858,938);
+ // Toilet enclosure at the bottom right, door opening left toward the entrance.
+ gWX(748,780,1008);gWZ(826,1008,1105);
+ // Closet/storage partitions marked K on the plan.
+ gWZ(787,410,522);gWX(787,522,787);
+ // Stair flight footprint in the stairwell shown on the drawing.
+ stairRun(ground,gx(785),gz(897),gx(839)-gx(748),gz(938)-gz(858),9,'z');
+ // Kitchen fittings shown as fixtures, not partitions.
+ cube(ground,gx(738),.40,gz(730),gx(778)-gx(698),.72,gz(800)-gz(660),mat.fixture);
+ cube(ground,gx(800),.40,gz(690),.62,.76,gz(800)-gz(600),mat.fixture);
+ // Toilet fixture.
+ cube(ground,gx(790),.20,gz(1055),.42,.38,.55,mat.fixture);
+ label(ground,'WOONKAMER',gx(400),gz(750));label(ground,'KEUKEN',gx(650),gz(720));label(ground,'BIJKEUKEN',gx(745),gz(470));label(ground,'ENTREE',gx(670),gz(1035));label(ground,'WC',gx(790),gz(1060));
 }
+// First-floor drawing bounds are taken from the supplied image: x=132..530, y=722..1077.
+// Printed outside dimensions: 7.60 x 6.71 m.
+const ux=v=>(v-132)/398*7.6-3.8, uz=v=>(v-722)/355*6.71-3.355;
+function uWX(a,b,y){wallX(upper,ux(a),ux(b),uz(y))}function uWZ(x,a,b){wallZ(upper,ux(x),uz(a),uz(b))}
 function buildUpper(){
- const y=0;
- // Floor zones use the printed room dimensions: 3.47 x 2.38, 1.93 x 3.36,
- // 4.34 x 3.26 and 3.11 x 2.20 m. Remaining central area is landing/bath/stairs.
- slab(upper,xL,xR,zB,zF,mat.hall);
- slab(upper,-3.65,-.18,-3.25,-.88,mat.bed);
- slab(upper,1.78,3.65,-3.25,.10,mat.bed);
- slab(upper,-3.65,.68,.10,3.25,mat.bed);
- slab(upper,.68,3.65,1.05,3.25,mat.bed);
- slab(upper,-.18,1.78,-3.25,-1.88,mat.bath);
- // Outer perimeter, with window openings.
- wz(upper,xL,zB,zF);wz(upper,xR,zB,zF);
- wx(upper,xL,-1.1,zB);wx(upper,-.1,1.3,zB);wx(upper,2.2,xR,zB);
- wx(upper,xL,-2.6,zF);wx(upper,-1.0,.3,zF);wx(upper,1.2,2.7,zF);wx(upper,3.45,xR,zF);
- // Bedroom 1 / bathroom boundary and bathroom lower wall.
- wz(upper,-.18,-3.25,-.88);
- wx(upper,-.18,1.78,-1.88);
- wz(upper,1.78,-3.25,-1.88);
- // Bedroom 2 left boundary and lower wall (door opening near landing).
- wz(upper,1.78,-1.88,.10);
- // Bedroom 3 upper boundary and right boundary.
- wx(upper,-3.65,-2.15,.10);wx(upper,-1.25,.68,.10);
- wz(upper,.68,.10,3.25);
- // Bedroom 4 upper boundary, with doorway near landing.
- wx(upper,.68,1.25,1.05);wx(upper,2.05,3.65,1.05);
- // Landing and stairwell divisions; short partitions reflect the dog-leg layout on plan.
- wx(upper,-3.65,-2.15,-.88);
- wz(upper,-2.15,-.88,.10);
- wx(upper,-2.15,-.35,.10);
- wz(upper,-.35,-.88,.10);
- // Stair opening at right side of landing, with flight aligned along plan.
- stairs(upper,2.75,.58,.90,1.00,8,'x');
- // Second flight/staircase at left-middle of plan.
- stairs(upper,-1.25,-.40,1.45,.78,8,'x');
- // Bathroom fixtures: shower/bath, basin and toilet.
- cube(upper,.72,.22,-2.78,.78,.42,.55,mat.fixture);
- cube(upper,.05,.22,-2.18,.48,.42,.42,mat.fixture);
- cube(upper,1.35,.22,-2.12,.42,.42,.42,mat.fixture);
- // Storage/closet blocks indicated with K on plan.
- cube(upper,-2.95,.38,-.42,1.15,.72,.55,mat.hall);
- cube(upper,.05,.38,.72,.48,.72,1.05,mat.hall);
- // Windows on exterior elevations.
- winX(upper,-2.25,zB,1.75);winX(upper,2.75,zB,1.05);winX(upper,-1.75,zF,2.0);winX(upper,1.95,zF,1.35);
- label(upper,'SLAAPKAMER 1',-1.95,-2.05);label(upper,'SLAAPKAMER 2',2.72,-1.35);label(upper,'SLAAPKAMER 3',-1.55,2.05);label(upper,'SLAAPKAMER 4',2.15,2.10);label(upper,'BADKAMER',.80,-2.55);label(upper,'OVERLOOP',.70,.35);
+ floorRect(upper,-3.8,3.8,-3.355,3.355,mat.hall);
+ // Room floor areas traced from the room outlines.
+ floorRect(upper,ux(144),ux(316),uz(735),uz(852),mat.bed);
+ floorRect(upper,ux(420),ux(519),uz(735),uz(900),mat.bed);
+ floorRect(upper,ux(157),ux(363),uz(902),uz(1065),mat.bed);
+ floorRect(upper,ux(420),ux(519),uz(955),uz(1065),mat.bed);
+ floorRect(upper,ux(318),ux(420),uz(735),uz(801),mat.bath);
+ // Outer perimeter, leaving the window and door openings visible in the plan.
+ uWZ(132,722,1077);uWZ(530,722,1077);
+ uWX(144,298,722);uWX(355,408,722);uWX(420,518,722);
+ uWX(144,176,1077);uWX(324,365,1077);uWX(420,518,1077);
+ // Bedroom 1 (top-left) and bathroom/landing partitions.
+ uWX(144,316,852);
+ uWZ(316,722,852);
+ uWX(316,420,801);
+ uWZ(420,722,801);
+ // Bedroom 2 (top-right): lower wall contains doorway from the landing.
+ uWZ(420,801,900);
+ uWX(420,451,900);uWX(486,519,900);
+ // Bedroom 3 (bottom-left): upper boundary and right-hand boundary.
+ uWX(144,225,902);uWX(265,363,902);
+ uWZ(363,902,1065);
+ // Bedroom 4 (bottom-right): upper wall has its doorway near the landing.
+ uWX(420,454,955);uWX(486,519,955);
+ // Landing partitions, wardrobe blocks and stairwell walls as drawn.
+ uWZ(225,852,902);
+ uWX(225,363,902);
+ uWZ(363,902,1065);
+ uWZ(420,900,955);
+ // Two stair flights and their landings are represented in the exact plan footprints.
+ stairRun(upper,ux(270),uz(878),ux(317)-ux(225),uz(900)-uz(855),8,'x');
+ stairRun(upper,ux(470),uz(928),ux(519)-ux(420),uz(952)-uz(903),8,'x');
+ // K-marked built-in cupboards.
+ cube(upper,ux(190),.40,uz(876),ux(225)-ux(157),.76,uz(897)-uz(855),mat.hall);
+ cube(upper,ux(344),.40,uz(1005),ux(363)-ux(326),.76,uz(1065)-uz(955),mat.hall);
+ // Bathroom fittings placed within the drawn bathroom outline.
+ cube(upper,ux(348),.23,uz(766),.48,.42,.48,mat.fixture);
+ cube(upper,ux(333),.23,uz(780),.42,.42,.42,mat.fixture);
+ cube(upper,ux(399),.23,uz(753),.42,.42,.42,mat.fixture);
+ label(upper,'SLAAPKAMER',ux(230),uz(795));label(upper,'SLAAPKAMER',ux(470),uz(825));label(upper,'SLAAPKAMER',ux(255),uz(1000));label(upper,'SLAAPKAMER',ux(470),uz(1010));label(upper,'BADKAMER',ux(365),uz(780));label(upper,'OVERLOOP',ux(365),uz(900));
 }
 buildGround();buildUpper();
-const grid=new THREE.GridHelper(16,32,'#aab5bf','#c5cdd4');grid.position.y=-.16;scene.add(grid);
-function setView(which){ground.visible=which!=='upper';upper.visible=which!=='ground';upper.position.y=which==='both'?2.9:0;document.querySelectorAll('button').forEach(b=>b.classList.remove('active'));document.querySelector('#'+which).classList.add('active');controls.target.set(0,which==='both'?4.1:0.8,0)}
+const grid=new THREE.GridHelper(16,32,'#aab5bf','#c5cdd4');grid.position.y=-.17;scene.add(grid);
+function setView(which){ground.visible=which!=='upper';upper.visible=which!=='ground';upper.position.y=which==='both'?3.0:0;document.querySelectorAll('button').forEach(b=>b.classList.remove('active'));document.querySelector('#'+which).classList.add('active');controls.target.set(0,which==='both'?4.2:.9,0)}
 document.querySelector('#ground').onclick=()=>setView('ground');document.querySelector('#upper').onclick=()=>setView('upper');document.querySelector('#both').onclick=()=>setView('both');document.querySelector('#reset').onclick=()=>{camera.position.set(10,11,12);setView('ground')};
 function resize(){const w=mount.clientWidth,h=mount.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}new ResizeObserver(resize).observe(mount);resize();function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
 </script></body></html>

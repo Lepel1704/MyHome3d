@@ -146,7 +146,7 @@ function buildGround() {
   label(ground,'ENTREE',2.0,2.45);
 }
 function buildUpper() {
-  const y=2.82;
+  const y=0;
   floor(upper,y,materials.bedroom);
   // Four bedroom zones, bathroom and landing approximate the supplied plan.
   box(upper,-2.065,y+.075,-2.165,3.47,.025,2.38,materials.bedroom,false);
@@ -196,12 +196,11 @@ function setView(which) {
   ground.visible = which !== 'upper';
   upper.visible = which !== 'ground';
   if(which==='both') { upper.position.y=2.95; }
-  else if(which==='upper') { upper.position.y=0; }
   else { upper.position.y=0; }
   document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
   document.querySelector('#'+which).classList.add('active');
-  if(which==='upper') controls.target.set(0,3.8,0);
-  else if(which==='both') controls.target.set(0,2.2,0);
+  if(which==='upper') controls.target.set(0,1.0,0);
+  else if(which==='both') controls.target.set(0,4.4,0);
   else controls.target.set(0,1.0,0);
 }
 document.querySelector('#ground').onclick=()=>setView('ground');

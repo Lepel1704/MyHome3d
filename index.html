@@ -3,7 +3,7 @@
 <style>
 :root{color-scheme:dark;font-family:Inter,system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:#101725;color:#eef2f8;overflow:hidden}#app{height:100dvh;display:grid;grid-template-rows:auto 1fr}header{padding:12px 16px;background:#172238;border-bottom:1px solid #34445e;z-index:2}h1{font-size:18px;margin:0}.sub{font-size:12px;color:#aab8cc;margin:3px 0 10px}.controls{display:flex;gap:7px;flex-wrap:wrap}button{flex:1;border:1px solid #52627b;background:#263650;color:#f3f6fb;border-radius:9px;padding:10px 8px;font:inherit;font-size:13px}button.active{background:#e8c99a;color:#1e293b;font-weight:700}#viewport{position:relative;min-height:0}canvas{display:block;width:100%;height:100%;touch-action:none}#help{position:absolute;left:12px;right:12px;bottom:12px;background:#172238eF;border:1px solid #52627b;border-radius:12px;padding:10px 12px;color:#c6d1df;font-size:11px;line-height:1.45;pointer-events:none}#status{float:right;color:#9eacc0}@media(min-width:700px){header{display:flex;align-items:center;justify-content:space-between}.sub{margin-bottom:0}.controls{width:520px}}
 </style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script></head>
-<body><div id="app"><header><div><h1>MyHome3D</h1><div class="sub">Plattegrondgetrouwe reconstructie · versie 0.3</div></div><nav class="controls"><button id="ground" class="active">Begane grond</button><button id="upper">Eerste verdieping</button><button id="both">Beide verdiepingen</button><button id="reset">Reset camera</button></nav></header><main id="viewport"><div id="help"><span id="status">Model 0.3 · muren overgetrokken uit tekeningen</span>Sleep om te draaien · knijp/scroll om te zoomen · twee vingers/rechtsklik om te verschuiven.<br>De wandlijnen en openingen zijn rechtstreeks vanaf de aangeleverde plattegronden overgenomen; maatvoering is per as op de vermelde buitenmaat geschaald.</div></main></div>
+<body><div id="app"><header><div><h1>MyHome3D</h1><div class="sub">Plattegrondgetrouwe reconstructie · versie 0.4</div></div><nav class="controls"><button id="ground" class="active">Begane grond</button><button id="upper">Eerste verdieping</button><button id="both">Beide verdiepingen</button><button id="reset">Reset camera</button></nav></header><main id="viewport"><div id="help"><span id="status">Model 0.4 · muren overgetrokken uit tekeningen</span>Sleep om te draaien · knijp/scroll om te zoomen · twee vingers/rechtsklik om te verschuiven.<br>De wandlijnen en openingen zijn rechtstreeks vanaf de aangeleverde plattegronden overgenomen; maatvoering is per as op de vermelde buitenmaat geschaald.</div></main></div>
 <script type="module">
 import * as THREE from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const mount=document.querySelector('#viewport'),scene=new THREE.Scene();scene.background=new THREE.Color('#dce3e8');
@@ -26,83 +26,105 @@ function winX(p,x,z,w){cube(p,x,1.15,z,w,.92,.035,mat.glass,false);cube(p,x,.68,
 const gx=v=>(v-234)/606*7.6-3.8, gz=v=>(v-349)/776*6.71-3.355;
 function gWX(a,b,y){wallX(ground,gx(a),gx(b),gz(y))}function gWZ(x,a,b){wallZ(ground,gx(x),gz(a),gz(b))}
 function buildGround(){
+ // Pixel trace of the supplied ground-floor plan (image 1152x1536).
  floorRect(ground,-3.8,3.8,-3.355,3.355,mat.living);
- // Floor colour regions follow the room boundaries visible in the plan.
- floorRect(ground,gx(508),gx(780),gz(585),gz(852),mat.kitchen);
- floorRect(ground,gx(684),gx(831),gz(368),gz(585),mat.kitchen);
- floorRect(ground,gx(585),gx(780),gz(852),gz(1120),mat.hall);
- floorRect(ground,gx(750),gx(826),gz(1010),gz(1105),mat.bath);
- // Exterior walls, with the actual door/window gaps retained from the drawing.
- gWZ(234,349,1125);gWZ(840,349,1125);
- gWX(234,585,349);gWX(644,710,349);gWX(769,840,349);
- gWX(234,309,1125);gWX(530,600,1125);gWX(746,840,1125);
- // Living room / kitchen boundary: long partition at x=508, with the doorway at its lower end.
- gWZ(508,585,851);
- // Kitchen / bijkeuken boundary and doorway.
- gWZ(676,349,576);gWX(676,831,588);
- // Kitchen lower wall has a door opening in the middle.
- gWX(508,604,852);gWX(668,780,852);
- // Entrance partition and stair enclosure.
- gWZ(584,852,1120);
- gWX(680,858,858);gWZ(680,858,938);gWZ(748,858,938);
- // Toilet enclosure at the bottom right, door opening left toward the entrance.
- gWX(748,780,1008);gWZ(826,1008,1105);
- // Closet/storage partitions marked K on the plan.
- gWZ(787,410,522);gWX(787,522,787);
- // Stair flight footprint in the stairwell shown on the drawing.
- stairRun(ground,gx(785),gz(897),gx(839)-gx(748),gz(938)-gz(858),9,'z');
- // Kitchen fittings shown as fixtures, not partitions.
- cube(ground,gx(738),.40,gz(730),gx(778)-gx(698),.72,gz(800)-gz(660),mat.fixture);
- cube(ground,gx(800),.40,gz(690),.62,.76,gz(800)-gz(600),mat.fixture);
- // Toilet fixture.
+ const rect=(x1,x2,y1,y2,m)=>floorRect(ground,gx(x1),gx(x2),gz(y1),gz(y2),m);
+ rect(507,840,585,852,mat.kitchen); // open kitchen zone, connected to living room
+ rect(680,840,368,585,mat.kitchen); // utility / side kitchen
+ rect(585,840,852,1125,mat.hall);
+ rect(748,826,1008,1105,mat.bath);
+ // Outer envelope. Gaps are retained for the actual external doors/windows.
+ gWZ(234,349,1125); gWZ(840,349,1125);
+ gWX(234,512,349); gWX(512,580,349); gWX(644,680,349); gWX(770,840,349);
+ gWX(234,308,1125); gWX(530,600,1125); gWX(746,840,1125);
+ // Left / living room boundary and the kitchen's short structural pier.
+ gWZ(234,349,1125);
+ gWX(507,568,585);
+ // Back kitchen / utility room: left wall, lower wall and doorway into kitchen.
+ gWZ(680,368,583);
+ gWX(680,780,583);
+ // Kitchen fittings and island are furniture, not walls.
+ cube(ground,gx(620),.39,gz(696),gx(700)-gx(550),.72,gz(770)-gz(660),mat.fixture);
+ cube(ground,gx(800),.39,gz(720),.62,.76,gz(800)-gz(600),mat.fixture);
+ // Kitchen-to-hall boundary, with the door opening visible in the drawing.
+ gWX(507,604,852); gWX(668,780,852);
+ // Hall / living division: long wall at x~585.
+ gWZ(585,852,1120);
+ // Stair enclosure and cupboard under/alongside the stair.
+ gWX(680,748,858);
+ gWZ(680,858,938); gWZ(748,858,938);
+ // Entrance to WC partition, including the doorway.
+ gWX(748,826,1008);
+ gWZ(826,1008,1105);
+ // Built-in cupboard marked K in the utility area.
+ gWZ(787,410,522); gWX(787,826,522);
+ // Stair flight occupies the footprint shown in the plan.
+ stairRun(ground,gx(795),gz(897),gx(840)-gx(680),gz(938)-gz(858),9,'z');
  cube(ground,gx(790),.20,gz(1055),.42,.38,.55,mat.fixture);
- label(ground,'WOONKAMER',gx(400),gz(750));label(ground,'KEUKEN',gx(650),gz(720));label(ground,'BIJKEUKEN',gx(745),gz(470));label(ground,'ENTREE',gx(670),gz(1035));label(ground,'WC',gx(790),gz(1060));
+ label(ground,'WOONKAMER',gx(400),gz(750));
+ label(ground,'KEUKEN',gx(650),gz(720));
+ label(ground,'BIJKEUKEN',gx(745),gz(470));
+ label(ground,'ENTREE',gx(665),gz(1035));
+ label(ground,'WC',gx(790),gz(1060));
 }
-// First-floor drawing bounds are taken from the supplied image: x=132..530, y=722..1077.
-// Printed outside dimensions: 7.60 x 6.71 m.
-const ux=v=>(v-132)/398*7.6-3.8, uz=v=>(v-722)/355*6.71-3.355;
-function uWX(a,b,y){wallX(upper,ux(a),ux(b),uz(y))}function uWZ(x,a,b){wallZ(upper,ux(x),uz(a),uz(b))}
+// First-floor trace uses its own original image (1536x1526), not the ground-floor pixel grid.
+// Outer wall centre-lines measured from the drawing: x=183..984, y=380..1090.
+const ux=v=>(v-183)/801*7.6-3.8, uz=v=>(v-380)/710*6.71-3.355;
+function uWX(a,b,y){wallX(upper,ux(a),ux(b),uz(y))}
+function uWZ(x,a,b){wallZ(upper,ux(x),uz(a),uz(b))}
 function buildUpper(){
  floorRect(upper,-3.8,3.8,-3.355,3.355,mat.hall);
- // Room floor areas traced from the room outlines.
- floorRect(upper,ux(144),ux(316),uz(735),uz(852),mat.bed);
- floorRect(upper,ux(420),ux(519),uz(735),uz(900),mat.bed);
- floorRect(upper,ux(157),ux(363),uz(902),uz(1065),mat.bed);
- floorRect(upper,ux(420),ux(519),uz(955),uz(1065),mat.bed);
- floorRect(upper,ux(318),ux(420),uz(735),uz(801),mat.bath);
- // Outer perimeter, leaving the window and door openings visible in the plan.
- uWZ(132,722,1077);uWZ(530,722,1077);
- uWX(144,298,722);uWX(355,408,722);uWX(420,518,722);
- uWX(144,176,1077);uWX(324,365,1077);uWX(420,518,1077);
- // Bedroom 1 (top-left) and bathroom/landing partitions.
- uWX(144,316,852);
- uWZ(316,722,852);
- uWX(316,420,801);
- uWZ(420,722,801);
- // Bedroom 2 (top-right): lower wall contains doorway from the landing.
- uWZ(420,801,900);
- uWX(420,451,900);uWX(486,519,900);
- // Bedroom 3 (bottom-left): upper boundary and right-hand boundary.
- uWX(144,225,902);uWX(265,363,902);
- uWZ(363,902,1065);
- // Bedroom 4 (bottom-right): upper wall has its doorway near the landing.
- uWX(420,454,955);uWX(486,519,955);
- // Landing partitions, wardrobe blocks and stairwell walls as drawn.
- uWZ(225,852,902);
- uWX(225,363,902);
- uWZ(363,902,1065);
- uWZ(420,900,955);
- // Two stair flights and their landings are represented in the exact plan footprints.
- stairRun(upper,ux(270),uz(878),ux(317)-ux(225),uz(900)-uz(855),8,'x');
- stairRun(upper,ux(470),uz(928),ux(519)-ux(420),uz(952)-uz(903),8,'x');
- // K-marked built-in cupboards.
- cube(upper,ux(190),.40,uz(876),ux(225)-ux(157),.76,uz(897)-uz(855),mat.hall);
- cube(upper,ux(344),.40,uz(1005),ux(363)-ux(326),.76,uz(1065)-uz(955),mat.hall);
- // Bathroom fittings placed within the drawn bathroom outline.
- cube(upper,ux(348),.23,uz(766),.48,.42,.48,mat.fixture);
- cube(upper,ux(333),.23,uz(780),.42,.42,.42,mat.fixture);
- cube(upper,ux(399),.23,uz(753),.42,.42,.42,mat.fixture);
- label(upper,'SLAAPKAMER',ux(230),uz(795));label(upper,'SLAAPKAMER',ux(470),uz(825));label(upper,'SLAAPKAMER',ux(255),uz(1000));label(upper,'SLAAPKAMER',ux(470),uz(1010));label(upper,'BADKAMER',ux(365),uz(780));label(upper,'OVERLOOP',ux(365),uz(900));
+ const rect=(x1,x2,y1,y2,m)=>floorRect(upper,ux(x1),ux(x2),uz(y1),uz(y2),m);
+ // Room floor plates follow the visible room boundaries.
+ rect(196,557,394,640,mat.bed);       // bedroom upper-left
+ rect(774,969,394,738,mat.bed);       // bedroom upper-right
+ rect(222,650,744,1074,mat.bed);      // bedroom lower-left
+ rect(655,970,852,1075,mat.bed);      // bedroom lower-right
+ rect(558,766,395,600,mat.bath);      // bathroom
+ // Exterior perimeter; openings correspond to the drawn windows and exterior door.
+ uWZ(183,380,1090); uWZ(984,380,1090);
+ uWX(183,510,380); uWX(630,746,380); uWX(884,984,380);
+ uWX(183,264,1090); uWX(568,650,1090); uWX(838,984,1090);
+ // Bedroom upper-left: bottom wall with door, and right wall with door into landing.
+ uWX(196,238,642); uWX(320,558,642);
+ uWZ(558,394,536); uWZ(558,603,642);
+ // Bathroom perimeter and its recessed lower-right section.
+ uWZ(558,394,535); uWX(558,766,394);
+ uWZ(766,394,600); uWX(665,766,600);
+ uWZ(665,535,600);
+ // Landing / overloop edge beneath bathroom.
+ uWX(558,665,600); uWZ(665,600,850);
+ // Bedroom upper-right: left wall includes doorway, bottom wall includes door opening.
+ uWZ(774,394,640); uWZ(774,700,738);
+ uWX(774,969,738);
+ // Bedroom lower-left: top wall with door opening; right edge and small recess.
+ uWX(222,245,744); uWX(315,650,744);
+ uWZ(650,744,1075);
+ // Bedroom lower-right: top wall with door opening from landing.
+ uWX(655,690,852); uWX(758,970,852);
+ // Storage cupboards marked K on the left and lower middle.
+ uWX(196,365,642); uWX(196,365,690); uWX(196,365,732);
+ uWZ(365,642,732);
+ uWZ(650,852,1075);
+ // Landing-side stairwell and second stair flight, matching the two drawn stair footprints.
+ uWX(365,558,732);
+ uWZ(558,642,744);
+ uWX(558,650,850);
+ uWX(766,970,850);
+ stairRun(upper,ux(462),uz(686),ux(558)-ux(365),uz(732)-uz(642),9,'x');
+ stairRun(upper,ux(865),uz(795),ux(970)-ux(774),uz(850)-uz(744),9,'x');
+ // Bathroom fittings and simple labels.
+ cube(upper,ux(595),.23,uz(465),.48,.42,.48,mat.fixture);
+ cube(upper,ux(725),.23,uz(430),.42,.42,.42,mat.fixture);
+ cube(upper,ux(595),.23,uz(570),.42,.42,.42,mat.fixture);
+ cube(upper,ux(265),.40,uz(666),ux(365)-ux(196),.76,uz(690)-uz(642),mat.hall);
+ cube(upper,ux(610),.40,uz(960),ux(650)-ux(575),.76,uz(1075)-uz(852),mat.hall);
+ label(upper,'SLAAPKAMER',ux(375),uz(510));
+ label(upper,'SLAAPKAMER',ux(870),uz(560));
+ label(upper,'SLAAPKAMER',ux(420),uz(920));
+ label(upper,'SLAAPKAMER',ux(820),uz(960));
+ label(upper,'BADKAMER',ux(665),uz(490));
+ label(upper,'OVERLOOP',ux(675),uz(700));
 }
 buildGround();buildUpper();
 const grid=new THREE.GridHelper(16,32,'#aab5bf','#c5cdd4');grid.position.y=-.17;scene.add(grid);
